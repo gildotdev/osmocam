@@ -426,6 +426,8 @@ class Datalink:
     def _handshake(self) -> None:
         body = handshake_body(self._base_seq)
         for _ in range(30):
+            if self.stopped.is_set():
+                raise RuntimeError("Datalink stopped")
             self._send_link(Packet.HANDSHAKE, body)
             deadline = time.monotonic() + 0.35
             while time.monotonic() < deadline:

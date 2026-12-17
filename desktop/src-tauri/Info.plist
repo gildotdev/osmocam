@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+<key>NSBluetoothAlwaysUsageDescription</key><string>Find and pair with your DJI camera to connect it to your Wi-Fi.</string>
+<key>NSLocalNetworkUsageDescription</key><string>Find your paired camera on the local network and receive its video.</string>
+<key>NSCameraUsageDescription</key><string>Send your DJI live view to OsmoCam Virtual Camera.</string>
+<key>NSSystemExtensionUsageDescription</key><string>Enable OsmoCam Virtual Camera for video calls.</string>
+</dict></plist>

@@ -1,0 +1,7 @@
+bleak>=1,<4
+av>=16,<19
+numpy>=2,<3
+pillow>=11,<14
+ifaddr==0.2.0
+keyring>=25,<27
+pyinstaller>=6.16,<7
