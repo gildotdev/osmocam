@@ -53,7 +53,9 @@ fn receive(mut reader: impl Read) {
             let sent = unsafe { camera_frame(buffer.as_ptr()) };
             if publishing != Some(sent) {
                 publishing = Some(sent);
-                emit(json!({"camera":if sent {"Virtual camera live"} else {"Camera unavailable · Enable the extension"}}));
+                emit(
+                    json!({"camera":if sent {"Virtual camera live"} else {"Camera unavailable · Enable the extension"}}),
+                );
             }
         } else if let Ok(event) = serde_json::from_slice::<Value>(&buffer[..n]) {
             if event["busy"] == false || event["virtual"] == false {

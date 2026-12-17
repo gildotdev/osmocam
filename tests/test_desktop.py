@@ -79,3 +79,34 @@ class Network(unittest.IsolatedAsyncioTestCase):
             remember.assert_called_once_with("192.168.1.8")
             self.assertEqual(stream.await_count, 2)
             self.assertEqual(stream.await_args.args[:2], ("192.168.1.8", "pocket"))
+
+
+class VideoOutput(unittest.TestCase):
+    def test_preview_and_camera_share_oriented_canvas(self):
+        import base64
+        import io
+        import json
+        import struct
+        import engine
+
+        wire = io.BytesIO()
+        output = engine.Output()
+        output.picture = {"mode": "portrait"}
+        output.virtual = True
+        with patch.object(engine, "PROTOCOL", wire):
+            output.frame(av.VideoFrame.from_image(Image.new("RGB", (1280, 720), "red")), 0)
+        wire.seek(0)
+
+        def read():
+            size, = struct.unpack("<I", wire.read(4))
+            return wire.read(size)
+
+        camera = read()
+        self.assertEqual(len(camera), 1280 * 720 * 4)
+        self.assertEqual(camera[:4], bytes([0, 0, 0, 255]))
+        self.assertEqual(camera[640 * 4:641 * 4], bytes([0, 0, 255, 255]))
+        preview = json.loads(read())
+        self.assertEqual(preview["shape"], "Portrait")
+        image = Image.open(io.BytesIO(base64.b64decode(preview["preview"])))
+        self.assertLess(image.getpixel((0, 0))[0], 10)
+        self.assertGreater(image.getpixel((400, 225))[0], 240)

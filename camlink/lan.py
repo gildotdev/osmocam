@@ -28,7 +28,9 @@ def candidates(address, manual, cached, excluded):
         raise ValueError("Choose an active local IPv4 interface.")
     network = ipaddress.IPv4Network((address, prefix), strict=False)
     if manual:
-        if not local(manual) or ipaddress.IPv4Address(manual) not in network or manual in excluded | {address}:
+        ip = ipaddress.IPv4Address(manual)
+        if (not local(manual) or ip not in network or manual in excluded | {address}
+                or ip in (network.network_address, network.broadcast_address)):
             raise ValueError("Choose an unused camera address on the selected local network.")
         return [manual]
     # Bound discovery even on large networks. Other parts of the LAN require an explicit IP.
@@ -124,7 +126,7 @@ async def stream(host, mode, decoder, output, status):
 async def connect(options, decoder, output, status, remember):
     registry = CameraRegistry()
     address = options["address"]
-    excluded = registry.station_hosts(address)
+    excluded = registry.station_hosts(address) | options.get("excluded", set())
     cached = options.get("cached")
     connected = False
     while True:
@@ -136,19 +138,23 @@ async def connect(options, decoder, output, status, remember):
             hosts = candidates(options["interface"], options["host"], cached, excluded)
             await link.join_network(options["ssid"], options["password"], status)
             misses = 0
-            while not link.disconnected.is_set() and misses < 3:
+            while misses < 3:
                 status("Finding the camera on your network")
                 host = await discover(hosts, link.ssid, mode)
                 if not host:
+                    if connected and link.disconnected.is_set():
+                        break
                     misses += 1
                     await asyncio.sleep(2)
                     continue
                 cached = host
                 hosts.remove(host)
                 hosts.insert(0, host)
-                if not connected:
+                if not connected or options.get("cached") != host:
                     remember(host)
+                    options["cached"] = host
                 connected = True
+                misses = 0
                 status("Starting live view")
                 await stream(host, mode, decoder, output, status)
                 status("Video interrupted · Reconnecting")

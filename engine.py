@@ -63,7 +63,10 @@ class Output:
 async def main():
     output = Output()
     path = data_dir() / "desktop.json"
-    prefs = json.loads(path.read_text()) if path.exists() else {}
+    try:
+        prefs = json.loads(path.read_text())
+    except (FileNotFoundError, json.JSONDecodeError):
+        prefs = {}
     address = None
     active = None
 
@@ -86,6 +89,8 @@ async def main():
             if not cmd["password"] and cmd["remember"]:
                 cmd["password"] = keyring.get_password(SERVICE, cmd["ssid"]) or ""
             cmd["cached"] = entry.get("host")
+            cmd["excluded"] = {p["host"] for key, p in prefs.items()
+                               if key != address and p.get("ssid") == cmd["ssid"] and p.get("host")}
 
             def remember(host):
                 entry.update(host=host, ssid=cmd["ssid"], remember=cmd["remember"])
@@ -120,7 +125,9 @@ async def main():
     while True:
         cmd = await commands.get()
         action = cmd["action"]
-        if action == "init":
+        if action == "refresh":
+            event(interfaces=list(lan.interfaces()))
+        elif action == "init":
             event(interfaces=list(lan.interfaces()))
             try:
                 ssid = await asyncio.wait_for(asyncio.to_thread(wifi.current_network), 3)

@@ -432,7 +432,9 @@ class Datalink:
             deadline = time.monotonic() + 0.35
             while time.monotonic() < deadline:
                 try:
-                    data, _ = self._sock.recvfrom(65535)
+                    data, peer = self._sock.recvfrom(65535)
+                    if peer[0] != self.host:
+                        continue
                 except socket.timeout:
                     break
                 self._record(0, data)
@@ -450,7 +452,9 @@ class Datalink:
         deadline = time.monotonic() + TELEMETRY_WAIT
         while time.monotonic() < deadline:
             try:
-                data, _ = self._sock.recvfrom(65535)
+                data, peer = self._sock.recvfrom(65535)
+                if peer[0] != self.host:
+                    continue
             except socket.timeout:
                 continue
             self._record(0, data)
@@ -534,7 +538,9 @@ class Datalink:
         self._sock.settimeout(FRAME_IDLE)
         while not self.stopped.is_set():
             try:
-                packet, _ = self._sock.recvfrom(65535)
+                packet, peer = self._sock.recvfrom(65535)
+                if peer[0] != self.host:
+                    continue
             except socket.timeout:
                 frames.finish_if_idle(time.perf_counter())
                 continue

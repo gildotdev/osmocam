@@ -7,8 +7,10 @@ version=$(node -p "require('./desktop/package.json').version")
 identity=${SIGN_IDENTITY:--}
 ext_id=dev.gildot.osmocam.camera
 sign=()
+export VITE_PREVIEW=true
 if [[ "$identity" != "-" ]]; then
   : "${TEAM_ID:?}" "${HOST_PROFILE:?}" "${CAMERA_PROFILE:?}"
+  export VITE_PREVIEW=false
   sign=(--codesign-identity "$identity")
 fi
 mkdir -p build dist
