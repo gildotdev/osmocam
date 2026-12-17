@@ -51,7 +51,7 @@ static CMSimpleQueueRef queue;
 static CVPixelBufferPoolRef pool;
 
 static NSArray<NSNumber *> *objects(CMIOObjectID parent, CMIOObjectPropertySelector selector) {
-    CMIOObjectPropertyAddress address = {selector, kCMIOObjectPropertyScopeGlobal, kCMIOObjectPropertyElementMain};
+    CMIOObjectPropertyAddress address = {selector, kCMIOObjectPropertyScopeGlobal, 0};
     UInt32 size = 0;
     if (CMIOObjectGetPropertyDataSize(parent, &address, 0, NULL, &size) || !size) return @[];
     NSMutableData *data = [NSMutableData dataWithLength:size];

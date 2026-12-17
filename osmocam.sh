@@ -1,6 +1,6 @@
 #!/bin/sh
 # Starts OsmoCam on macOS or Linux. The first run creates a private Python environment and installs
-# the requirements (needs internet once). Arguments pass through to osmocam.py, e.g.  ./osmocam.sh --no-vcam
+# the requirements (needs internet once). Arguments pass through to osmocam.py, e.g.  ./osmocam.sh --direct --no-vcam
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
 case "$(uname -s)" in

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """OsmoCam: use a DJI Osmo camera as a webcam over Wi-Fi (unofficial).
 
-    osmocam.bat / ./osmocam.sh             # the virtual camera + a preview page at http://127.0.0.1:8090
-    osmocam.bat / ./osmocam.sh --no-vcam   # preview page only (no virtual camera needed)
+    osmocam.bat / ./osmocam.sh --direct    # the virtual camera + a preview page at http://127.0.0.1:8090
+    osmocam.bat / ./osmocam.sh --direct --no-vcam   # preview page only (no virtual camera needed)
     osmocam.bat / ./osmocam.sh --scan      # list the DJI Osmo cameras nearby and exit
 
 The camera's live view (H.264, 1280x720 at 30 fps) arrives over the camera's own Wi-Fi access point and
@@ -324,6 +324,7 @@ async def run(args: argparse.Namespace) -> None:
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--direct", action="store_true", help="allow switching to the camera's own Wi-Fi")
     parser.add_argument("--no-vcam", action="store_true", help="don't send the picture to the virtual camera")
     parser.add_argument("--preview-port", type=int, default=8090, help="port of the preview page (0 = off)")
     parser.add_argument("--fps", type=int, default=30, help="frame rate announced to the virtual camera")
@@ -339,6 +340,8 @@ def main() -> None:
     parser.add_argument("--join-timeout", type=float, default=45)
     parser.add_argument("--approve-timeout", type=float, default=90)
     args = parser.parse_args()
+    if not args.scan and not args.direct:
+        parser.error("Use OsmoCam Desktop for local Wi-Fi or add --direct to switch to the camera network.")
     try:
         with fine_timer():
             asyncio.run(scan(8) if args.scan else run(args))

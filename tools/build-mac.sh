@@ -17,7 +17,7 @@ python -m PyInstaller --clean --noconfirm --onefile --name osmocam-engine \
   --hidden-import=bleak.backends.corebluetooth.scanner \
   --hidden-import=bleak.backends.corebluetooth.client \
   --hidden-import=keyring.backends.macOS \
-  "${sign[@]}" engine.py
+  ${sign[@]+"${sign[@]}"} engine.py
 cp dist/osmocam-engine "desktop/src-tauri/osmocam-engine-$target"
 (
   cd desktop

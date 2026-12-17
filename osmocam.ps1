@@ -1,5 +1,5 @@
 # Starts OsmoCam. The first run creates a private Python environment and installs the requirements
-# (needs internet once). Arguments pass through to osmocam.py, e.g.  .\osmocam.ps1 --no-vcam
+# (needs internet once). Arguments pass through to osmocam.py, e.g.  .\osmocam.ps1 --direct --no-vcam
 # The environment lives at a short path on purpose: the Bluetooth (WinRT) DLLs fail to load from long paths.
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path

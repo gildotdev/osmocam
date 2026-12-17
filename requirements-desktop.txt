@@ -1,5 +1,5 @@
 bleak>=1,<4
-av>=16,<19
+av>=16,<20
 numpy>=2,<3
 pillow>=11,<14
 ifaddr==0.2.0

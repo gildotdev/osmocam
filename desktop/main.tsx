@@ -40,7 +40,8 @@ function App() {
   }
   useEffect(()=>{
     const listener = listen<Update>("engine",({payload:u})=>{
-      if(u.interfaces) {networks(u.interfaces); adapter(u.interfaces[0] || ""); network(u.ssid || "")}
+      if(u.interfaces) {networks(u.interfaces); adapter(u.interfaces[0] || "")}
+      if(u.ssid) network(current=>current || u.ssid || "")
       if(u.cameras) {cameras(u.cameras); choose(u.cameras[0]?.address || "")}
       if(u.selected) {
         settings({...defaults,...u.selected.picture})
@@ -106,7 +107,7 @@ function App() {
           <label>Password<input type="password" value={password} placeholder={remember?"Saved or new password":"Wi-Fi password"} onChange={e=>secret(e.target.value)}/></label>
           <label className="check"><input type="checkbox" checked={remember} onChange={e=>save(e.target.checked)}/>Remember in Keychain</label>
           <details open={nets.length>1}><summary>Network details</summary>
-            <label>Mac address on LAN<select value={nic} onChange={e=>adapter(e.target.value)}>{nets.map(n=><option key={n}>{n}</option>)}</select></label>
+            <label>Local IPv4 address<select value={nic} onChange={e=>adapter(e.target.value)}>{nets.map(n=><option key={n}>{n}</option>)}</select></label>
             <label>Camera IP<input value={host} onChange={e=>ip(e.target.value)} placeholder="Find automatically"/></label>
           </details>
           {!nic && <small>Connect your Mac to a private local network.</small>}

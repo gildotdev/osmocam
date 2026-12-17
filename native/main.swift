@@ -94,23 +94,11 @@ final class Endpoint: NSObject, CMIOExtensionStreamSource {
 let output = Endpoint(false, "63BFAB63-A586-4732-9266-9EC8D580B756")
 let input = Endpoint(true, "AE39D007-8814-4A35-BD17-BA3033AC23D3")
 
-final class Camera: NSObject, CMIOExtensionProviderSource, CMIOExtensionDeviceSource {
-    lazy var provider = CMIOExtensionProvider(source: self, clientQueue: .main)
+final class Camera: NSObject, CMIOExtensionDeviceSource {
     lazy var device = CMIOExtensionDevice(localizedName: "OsmoCam Virtual Camera",
         deviceID: UUID(uuidString: "2EC26E41-5EA2-4E05-88FF-17CCF21DB0AD")!,
         legacyDeviceID: nil, source: self)
-    var availableProperties: Set<CMIOExtensionProperty> {
-        [.providerName, .providerManufacturer, .deviceModel, .deviceTransportType]
-    }
-    func connect(to client: CMIOExtensionClient) throws {}
-    func disconnect(from client: CMIOExtensionClient) {}
-    func providerProperties(forProperties keys: Set<CMIOExtensionProperty>) throws -> CMIOExtensionProviderProperties {
-        let p = CMIOExtensionProviderProperties(dictionary: [:])
-        p.name = "OsmoCam"
-        p.manufacturer = "OsmoCam"
-        return p
-    }
-    func setProviderProperties(_ properties: CMIOExtensionProviderProperties) throws {}
+    var availableProperties: Set<CMIOExtensionProperty> { [.deviceModel, .deviceTransportType] }
     func deviceProperties(forProperties keys: Set<CMIOExtensionProperty>) throws -> CMIOExtensionDeviceProperties {
         let p = CMIOExtensionDeviceProperties(dictionary: [:])
         p.model = "OsmoCam"
@@ -120,9 +108,24 @@ final class Camera: NSObject, CMIOExtensionProviderSource, CMIOExtensionDeviceSo
     func setDeviceProperties(_ properties: CMIOExtensionDeviceProperties) throws {}
 }
 
+final class Provider: NSObject, CMIOExtensionProviderSource {
+    lazy var provider = CMIOExtensionProvider(source: self, clientQueue: .main)
+    var availableProperties: Set<CMIOExtensionProperty> { [.providerName, .providerManufacturer] }
+    func connect(to client: CMIOExtensionClient) throws {}
+    func disconnect(from client: CMIOExtensionClient) {}
+    func providerProperties(forProperties keys: Set<CMIOExtensionProperty>) throws -> CMIOExtensionProviderProperties {
+        let p = CMIOExtensionProviderProperties(dictionary: [:])
+        p.name = "OsmoCam"
+        p.manufacturer = "OsmoCam"
+        return p
+    }
+    func setProviderProperties(_ properties: CMIOExtensionProviderProperties) throws {}
+}
+
+let service = Provider()
 let camera = Camera()
 try camera.device.addStream(output.stream)
 try camera.device.addStream(input.stream)
-try camera.provider.addDevice(camera.device)
-CMIOExtensionProvider.startService(provider: camera.provider)
+try service.provider.addDevice(camera.device)
+CMIOExtensionProvider.startService(provider: service.provider)
 dispatchMain()

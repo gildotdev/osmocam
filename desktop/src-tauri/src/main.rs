@@ -69,6 +69,7 @@ fn receive(mut reader: impl Read) {
 
 fn main() {
     tauri::Builder::default()
+        .invoke_handler(tauri::generate_handler![command, extension])
         .setup(|app| {
             let _ = APP.set(app.handle().clone());
             let engine = std::env::current_exe()?.with_file_name("osmocam-engine");

@@ -41,6 +41,7 @@ class Output:
         self.picture = {}
         self.portrait = None
         self.virtual = False
+        self.lock = threading.Lock()
         self.next_preview = 0
 
     def frame(self, frame, _timestamp):
@@ -48,8 +49,9 @@ class Output:
         if not self.virtual and now < self.next_preview:
             return
         image, shape = orient(frame, self.picture, self.portrait)
-        if self.virtual:
-            packet(image.convert("RGBA").tobytes("raw", "BGRA"))
+        with self.lock:
+            if self.virtual:
+                packet(image.convert("RGBA").tobytes("raw", "BGRA"))
         if now >= self.next_preview:
             self.next_preview = now + .1
             image.thumbnail((800, 450))
@@ -103,13 +105,14 @@ async def main():
             stop.set()
             if decoder.is_alive():
                 await asyncio.to_thread(decoder.join)
+            cmd.pop("password", None)
             event(busy=False)
 
     commands = asyncio.Queue()
     loop = asyncio.get_running_loop()
 
     def read():
-        for line in sys.stdin.buffer:
+        for line in sys.stdin.buffer.raw:
             loop.call_soon_threadsafe(commands.put_nowait, json.loads(line))
         loop.call_soon_threadsafe(commands.put_nowait, {"action": "quit"})
 
@@ -118,7 +121,13 @@ async def main():
         cmd = await commands.get()
         action = cmd["action"]
         if action == "init":
-            event(interfaces=list(lan.interfaces()), ssid=await asyncio.to_thread(wifi.current_network))
+            event(interfaces=list(lan.interfaces()))
+            try:
+                ssid = await asyncio.wait_for(asyncio.to_thread(wifi.current_network), 3)
+                if ssid:
+                    event(ssid=ssid)
+            except TimeoutError:
+                pass
         elif action in ("stop", "quit"):
             if active and not active.done():
                 active.cancel()
@@ -133,8 +142,9 @@ async def main():
                 prefs.setdefault(address, {})["picture"] = output.picture
                 save()
         elif action == "virtual":
-            output.virtual = cmd["enabled"]
-            event(virtual=output.virtual)
+            with output.lock:
+                output.virtual = cmd["enabled"]
+                event(virtual=output.virtual)
         elif (not active or active.done()) and action in ("scan", "connect"):
             if action == "connect":
                 address = cmd["address"]
@@ -148,5 +158,8 @@ async def main():
 
 
 if __name__ == "__main__":
+    if sys.platform == "darwin":
+        from keyring.backends.macOS import Keyring
+        keyring.set_keyring(Keyring())
     with contextlib.redirect_stdout(sys.stderr):
         asyncio.run(main())

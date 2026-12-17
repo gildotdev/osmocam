@@ -1,6 +1,17 @@
+# OsmoCam Desktop for Mac
+
+Use a DJI Osmo on **your router’s Wi-Fi** while your Mac stays online. The desktop app pairs over Bluetooth, shows a live preview and offers automatic or manual orientation. The full build includes **OsmoCam Virtual Camera** for video calls without OBS.
+
+- [Mac installation, builds and testing](docs/MAC.md)
+- [Mac build artifacts](https://github.com/gildotdev/osmocam/actions/workflows/macos.yml) · Preview builds support LAN and picture testing. The system camera requires a signed full build.
+
+The desktop target is macOS 13 or later, starting with the Pocket 3. Hardware verification is pending. The original command-line app below uses the camera’s access point and now requires explicit `--direct` for streaming.
+
+---
+
 <div align="center">
 
-# OsmoCam
+# Legacy command-line app
 
 [![Latest release](https://img.shields.io/github/v/release/luisreysan/osmocam?style=for-the-badge&logo=github&logoColor=white&label=release&color=0a6fd1)](https://github.com/luisreysan/osmocam/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-7a5cff?style=for-the-badge&logo=opensourceinitiative&logoColor=white)](LICENSE)
@@ -94,7 +105,7 @@ app at a time).
 2. Install [OBS Studio](https://obsproject.com/). OBS does not need to be open while OsmoCam runs.
 3. Download the [latest release](https://github.com/luisreysan/osmocam/releases/latest)
    (**Source code (zip)**) and extract it.
-4. Double-click **`osmocam.bat`**. The first run takes a minute: it creates a private Python environment
+4. In Command Prompt run **`osmocam.bat --direct`**. The first run takes a minute: it creates a private Python environment
    and installs the requirements.
 5. The first time, the camera shows **"OSMO"**: approve it on the camera screen within ~20 seconds.
 6. In your video-call app, choose the camera **"OBS Virtual Camera"**.
@@ -117,7 +128,7 @@ Stop with **Ctrl+C** in the console window: the PC's Wi-Fi goes back to the netw
 4. Open **Terminal** (press Cmd+Space, type `Terminal`, press Return). Type `cd ` (with a space at the
    end), drag the unzipped folder onto the Terminal window, and press Return. Then run:
    ```
-   sh osmocam.sh
+   sh osmocam.sh --direct
    ```
    The first run takes a minute: it creates a private Python environment and installs the
    requirements.
@@ -131,7 +142,7 @@ Stop with **Ctrl+C** in Terminal: OsmoCam makes the Mac forget the camera's netw
 off and on, and the Mac rejoins its usual network by itself within a few seconds.
 
 Next time, open Terminal, `cd` to the folder again (or press the Up arrow to find the earlier commands)
-and run `sh osmocam.sh`: nothing is installed again.
+and run `sh osmocam.sh --direct`: nothing is installed again.
 
 ### Linux
 
@@ -145,7 +156,7 @@ and run `sh osmocam.sh`: nothing is installed again.
    `exclusive_caps=1` lets Chrome and other browsers see it. The `modprobe` lasts until you restart.
 3. Download the [latest release](https://github.com/luisreysan/osmocam/releases/latest)
    (**Source code (tar.gz)** or **(zip)**) and extract it.
-4. In a terminal in that folder, run `sh osmocam.sh` (or `./osmocam.sh`). The first run takes a minute:
+4. In a terminal in that folder, run `sh osmocam.sh --direct` (or `./osmocam.sh --direct`). The first run takes a minute:
    it creates a private Python environment and installs the requirements.
 5. The first time, approve **"OSMO"** on the camera screen.
 6. In your video-call app, choose the camera **"OsmoCam"**.
@@ -158,9 +169,10 @@ The preview page is at <http://127.0.0.1:8090/>. To update, download the new rel
 same way: your linked cameras are kept, and the private Python environment is reused (it is updated
 only when the requirements change).
 
-Options, the same on every system (`osmocam.bat` on Windows, `sh osmocam.sh` on macOS and Linux):
+Options, the same on every system (`osmocam.bat` on Windows, `sh osmocam.sh --direct` on macOS and Linux):
 
 ```
+--direct             required to switch the computer to the camera network (except --scan)
 --no-vcam            preview page only (no virtual camera needed)
 --scan               list the DJI Osmo cameras nearby and exit
 --address ADDRESS    use this camera, as --scan lists it (default: the one used last, else the first found)
